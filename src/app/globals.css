@@ -1,0 +1,48 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --bg-color: #ffffff;
+  --button-color: #3b82f6;
+  --text-color: #1f2937;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  background-color: var(--bg-color);
+  color: var(--text-color);
+}
+
+.link-btn {
+  display: block;
+  width: 100%;
+  padding: 1rem 1.5rem;
+  background-color: var(--button-color);
+  color: white;
+  text-align: center;
+  text-decoration: none;
+  border-radius: 0.5rem;
+  font-weight: 500;
+  transition: transform 0.2s, opacity 0.2s;
+}
+
+.link-btn:hover {
+  transform: translateY(-2px);
+  opacity: 0.9;
+}
+
+.link-btn.square {
+  border-radius: 0;
+}
+
+.link-btn.rounded {
+  border-radius: 9999px;
+}
+
+.link-btn.pill {
+  border-radius: 2rem;
+}
