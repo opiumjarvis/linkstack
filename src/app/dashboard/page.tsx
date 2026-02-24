@@ -9,19 +9,19 @@ interface Link {
   title: string;
   url: string;
   icon: string | null;
-  visible: number;
+  visible: boolean;
 }
 
 interface User {
   id: number;
   username: string;
-  display_name: string | null;
+  displayName: string | null;
   bio: string | null;
   theme: string;
-  button_style: string;
-  bg_color: string;
-  button_color: string;
-  text_color: string;
+  buttonStyle: string;
+  bgColor: string;
+  buttonColor: string;
+  textColor: string;
 }
 
 export default function Dashboard() {
@@ -137,7 +137,7 @@ export default function Dashboard() {
             </div>
             <div>
               <h2 className="text-xl font-semibold">
-                {user?.display_name || user?.username}
+                {user?.displayName || user?.username}
               </h2>
               <p className="text-gray-500">@{user?.username}</p>
               <Link
@@ -276,8 +276,8 @@ export default function Dashboard() {
               </label>
               <input
                 type="text"
-                defaultValue={user.display_name || ""}
-                onBlur={(e) => handleUpdateProfile({ display_name: e.target.value })}
+                defaultValue={user.displayName || ""}
+                onBlur={(e) => handleUpdateProfile({ displayName: e.target.value })}
                 className="w-full px-4 py-2 border rounded-lg"
                 placeholder="Your Name"
               />
@@ -298,9 +298,9 @@ export default function Dashboard() {
               {["rounded", "square", "pill"].map((style) => (
                 <button
                   key={style}
-                  onClick={() => handleUpdateProfile({ button_style: style })}
+                  onClick={() => handleUpdateProfile({ buttonStyle: style })}
                   className={`py-3 px-4 border rounded-lg capitalize ${
-                    user.button_style === style
+                    user.buttonStyle === style
                       ? "border-blue-600 bg-blue-50 text-blue-600"
                       : ""
                   }`}
@@ -318,8 +318,8 @@ export default function Dashboard() {
                 </label>
                 <input
                   type="color"
-                  defaultValue={user.bg_color}
-                  onChange={(e) => handleUpdateProfile({ bg_color: e.target.value })}
+                  defaultValue={user.bgColor}
+                  onChange={(e) => handleUpdateProfile({ bgColor: e.target.value })}
                   className="w-full h-12 rounded-lg cursor-pointer"
                 />
               </div>
@@ -329,8 +329,8 @@ export default function Dashboard() {
                 </label>
                 <input
                   type="color"
-                  defaultValue={user.button_color}
-                  onChange={(e) => handleUpdateProfile({ button_color: e.target.value })}
+                  defaultValue={user.buttonColor}
+                  onChange={(e) => handleUpdateProfile({ buttonColor: e.target.value })}
                   className="w-full h-12 rounded-lg cursor-pointer"
                 />
               </div>
@@ -340,8 +340,8 @@ export default function Dashboard() {
                 </label>
                 <input
                   type="color"
-                  defaultValue={user.text_color}
-                  onChange={(e) => handleUpdateProfile({ text_color: e.target.value })}
+                  defaultValue={user.textColor}
+                  onChange={(e) => handleUpdateProfile({ textColor: e.target.value })}
                   className="w-full h-12 rounded-lg cursor-pointer"
                 />
               </div>

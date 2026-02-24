@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import db from "@/lib/db";
+import prisma from "@/lib/db";
 import { getUserId } from "@/lib/auth";
 
 export async function PUT(req: NextRequest) {
@@ -10,34 +10,27 @@ export async function PUT(req: NextRequest) {
 
   const data = await req.json();
   const {
-    display_name,
+    displayName,
     bio,
     theme,
-    button_style,
-    bg_color,
-    button_color,
-    text_color,
+    buttonStyle,
+    bgColor,
+    buttonColor,
+    textColor,
   } = data;
 
-  db.prepare(
-    `UPDATE users SET 
-      display_name = COALESCE(?, display_name),
-      bio = COALESCE(?, bio),
-      theme = COALESCE(?, theme),
-      button_style = COALESCE(?, button_style),
-      bg_color = COALESCE(?, bg_color),
-      button_color = COALESCE(?, button_color),
-      text_color = COALESCE(?, text_color)
-    WHERE id = ?`
-  ).run(
-    display_name,
-    bio,
-    theme,
-    button_style,
-    bg_color,
-    text_color,
-    userId
-  );
+  await prisma.user.update({
+    where: { id: userId },
+    data: {
+      ...(displayName && { displayName }),
+      ...(bio !== undefined && { bio }),
+      ...(theme && { theme }),
+      ...(buttonStyle && { buttonStyle }),
+      ...(bgColor && { bgColor }),
+      ...(buttonColor && { buttonColor }),
+      ...(textColor && { textColor }),
+    },
+  });
 
   return NextResponse.json({ success: true });
 }

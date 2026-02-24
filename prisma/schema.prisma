@@ -1,0 +1,36 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id          Int      @id @default(autoincrement())
+  email       String   @unique
+  password    String
+  username    String   @unique
+  displayName String?
+  bio         String?
+  avatarUrl   String?
+  theme       String   @default("light")
+  buttonStyle String   @default("rounded")
+  bgColor     String   @default("#ffffff")
+  buttonColor String   @default("#3b82f6")
+  textColor   String   @default("#1f2937")
+  createdAt   DateTime @default(now())
+  links       Link[]
+}
+
+model Link {
+  id         Int      @id @default(autoincrement())
+  userId     Int
+  title      String
+  url        String
+  icon       String?
+  visible    Boolean  @default(true)
+  orderIndex Int      @default(0)
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}

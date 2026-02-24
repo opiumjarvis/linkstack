@@ -1,30 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import db from "@/lib/db";
-
-interface User {
-  id: number;
-  email: string;
-  username: string;
-  password: string;
-  display_name: string | null;
-  bio: string | null;
-  avatar_url: string | null;
-  theme: string;
-  button_style: string;
-  bg_color: string;
-  button_color: string;
-  text_color: string;
-}
-
-interface Link {
-  id: number;
-  user_id: number;
-  title: string;
-  url: string;
-  icon: string | null;
-  visible: number;
-  order_index: number;
-}
+import prisma from "@/lib/db";
 
 export async function GET(
   req: NextRequest,
@@ -32,22 +7,30 @@ export async function GET(
 ) {
   const { username } = await params;
 
-  const user = db.prepare("SELECT * FROM users WHERE username = ?").get(
-    username
-  ) as User | undefined;
+  const user = await prisma.user.findUnique({
+    where: { username },
+    select: {
+      id: true,
+      username: true,
+      displayName: true,
+      bio: true,
+      avatarUrl: true,
+      theme: true,
+      buttonStyle: true,
+      bgColor: true,
+      buttonColor: true,
+      textColor: true,
+    },
+  });
 
   if (!user) {
     return NextResponse.json({ error: "User not found" }, { status: 404 });
   }
 
-  const links = db
-    .prepare(
-      "SELECT * FROM links WHERE user_id = ? AND visible = 1 ORDER BY order_index"
-    )
-    .all(user.id) as Link[];
+  const links = await prisma.link.findMany({
+    where: { userId: user.id, visible: true },
+    orderBy: { orderIndex: "asc" },
+  });
 
-  // Remove sensitive data
-  const { password, ...safeUser } = user;
-
-  return NextResponse.json({ user: safeUser, links });
+  return NextResponse.json({ user, links });
 }

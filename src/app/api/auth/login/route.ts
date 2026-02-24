@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import bcrypt from "bcryptjs";
-import db from "@/lib/db";
+import prisma from "@/lib/db";
 import { setAuthCookie } from "@/lib/auth";
 
 export async function POST(req: NextRequest) {
@@ -14,9 +14,9 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    const user = db.prepare("SELECT * FROM users WHERE email = ?").get(email) as
-      | { id: number; password: string }
-      | undefined;
+    const user = await prisma.user.findUnique({
+      where: { email },
+    });
 
     if (!user) {
       return NextResponse.json(

@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import db from "@/lib/db";
+import prisma from "@/lib/db";
 import { getUserId } from "@/lib/auth";
 
 export async function DELETE(
@@ -8,11 +8,13 @@ export async function DELETE(
 ) {
   const userId = await getUserId();
   if (!userId) {
-    return NextResponse.json({ error: "Not status: 401 authenticated" }, { });
+    return NextResponse.json({ error: "Not authenticated" }, { status: 401 });
   }
 
   const { id } = await params;
-  db.prepare("DELETE FROM links WHERE id = ? AND user_id = ?").run(id, userId);
+  await prisma.link.deleteMany({
+    where: { id: parseInt(id), userId },
+  });
 
   return NextResponse.json({ success: true });
 }
@@ -23,17 +25,18 @@ export async function PUT(req: NextRequest) {
     return NextResponse.json({ error: "Not authenticated" }, { status: 401 });
   }
 
-  const { id, title, url, icon, visible, order_index } = await req.json();
+  const { id, title, url, icon, visible, orderIndex } = await req.json();
 
-  db.prepare(
-    `UPDATE links SET 
-      title = COALESCE(?, title),
-      url = COALESCE(?, url),
-      icon = COALESCE(?, icon),
-      visible = COALESCE(?, visible),
-      order_index = COALESCE(?, order_index)
-    WHERE id = ? AND user_id = ?`
-  ).run(title, url, icon, visible, order_index, id, userId);
+  await prisma.link.updateMany({
+    where: { id: parseInt(id), userId },
+    data: {
+      ...(title && { title }),
+      ...(url && { url }),
+      ...(icon !== undefined && { icon }),
+      ...(visible !== undefined && { visible }),
+      ...(orderIndex !== undefined && { orderIndex }),
+    },
+  });
 
   return NextResponse.json({ success: true });
 }

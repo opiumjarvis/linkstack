@@ -1,36 +1,103 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# LinkStack - Link in Bio SaaS
+
+A beautiful link-in-bio platform built with Next.js, Prisma, and SQLite.
+
+## Features
+
+- 🎨 **Customizable Profiles** - personalize colors, button styles, and themes
+- 🔗 **Link Management** - add, edit, and organize your links
+- 📱 **Mobile Responsive** - looks great on any device
+- 🔐 **Authentication** - secure signup and login
+- 📊 **Dashboard** - manage your profile and links
+
+## Tech Stack
+
+- **Frontend**: Next.js 15, React 19, Tailwind CSS
+- **Backend**: Next.js API Routes
+- **Database**: SQLite with Prisma ORM
+- **Auth**: JWT cookies with bcrypt
 
 ## Getting Started
 
-First, run the development server:
-
 ```bash
+# Install dependencies
+npm install
+
+# Generate Prisma client
+npx prisma generate
+
+# Run database migrations
+npx prisma migrate dev
+
+# Start development server
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open [http://localhost:3000](http://localhost:3000) to view your app.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Deployment to Vercel
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+### Prerequisites
 
-## Learn More
+1. A [Vercel](https://vercel.com) account
+2. A serverless database (SQLite doesn't persist in Vercel serverless)
 
-To learn more about Next.js, take a look at the following resources:
+### Option 1: With Neon PostgreSQL (Recommended)
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+1. Create a free account at [Neon](https://neon.tech)
+2. Create a new project and get your connection string
+3. Update `prisma/schema.prisma`:
+   ```prisma
+   datasource db {
+     provider = "postgresql"
+     url      = env("DATABASE_URL")
+   }
+   ```
+4. Update `.env` with your Neon connection string
+5. Run `npx prisma migrate deploy` to push schema
+6. Deploy to Vercel
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+### Option 2: Quick Deploy (SQLite - Limited)
 
-## Deploy on Vercel
+SQLite works for testing but data won't persist in production:
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+1. Push to GitHub
+2. Import project in Vercel
+3. Add environment variable: `DATABASE_URL="file:./dev.db"`
+4. Deploy
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+### Deploy Commands
+
+```bash
+# Install Vercel CLI
+npm i -g vercel
+
+# Login to Vercel
+vercel login
+
+# Deploy
+vercel --prod
+```
+
+## Project Structure
+
+```
+linkstack/
+├── prisma/
+│   └── schema.prisma     # Database schema
+├── src/
+│   ├── app/
+│   │   ├── api/          # API routes
+│   │   ├── auth/         # Login/Signup pages
+│   │   ├── dashboard/   # User dashboard
+│   │   ├── profile/     # Public profile pages
+│   │   └── page.tsx      # Landing page
+│   └── lib/
+│       ├── db.ts         # Prisma client
+│       └── auth.ts       # Auth utilities
+└── vercel.json           # Vercel config
+```
+
+## License
+
+MIT

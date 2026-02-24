@@ -1,61 +1,35 @@
-import Database from "better-sqlite3";
-import path from "path";
+import { PrismaClient } from "@prisma/client";
 
-const dbPath = path.join(process.cwd(), "linkstack.db");
-const db = new Database(dbPath);
+const globalForPrisma = globalThis as unknown as {
+  prisma: PrismaClient | undefined;
+};
 
-// Initialize tables
-db.exec(`
-  CREATE TABLE IF NOT EXISTS users (
-    id INTEGER PRIMARY KEY AUTOINCREMENT,
-    email TEXT UNIQUE NOT NULL,
-    password TEXT NOT NULL,
-    username TEXT UNIQUE NOT NULL,
-    display_name TEXT,
-    bio TEXT,
-    avatar_url TEXT,
-    theme TEXT DEFAULT 'light',
-    button_style TEXT DEFAULT 'rounded',
-    bg_color TEXT DEFAULT '#ffffff',
-    button_color TEXT DEFAULT '#3b82f6',
-    text_color TEXT DEFAULT '#1f2937',
-    created_at DATETIME DEFAULT CURRENT_TIMESTAMP
-  );
+export const prisma = globalForPrisma.prisma ?? new PrismaClient();
 
-  CREATE TABLE IF NOT EXISTS links (
-    id INTEGER PRIMARY KEY AUTOINCREMENT,
-    user_id INTEGER NOT NULL,
-    title TEXT NOT NULL,
-    url TEXT NOT NULL,
-    icon TEXT,
-    visible INTEGER DEFAULT 1,
-    order_index INTEGER DEFAULT 0,
-    FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
-  );
-`);
+if (process.env.NODE_ENV !== "production") globalForPrisma.prisma = prisma;
 
-export default db;
+export default prisma;
 
 export interface User {
   id: number;
   email: string;
   username: string;
-  display_name: string | null;
+  displayName: string | null;
   bio: string | null;
-  avatar_url: string | null;
+  avatarUrl: string | null;
   theme: string;
-  button_style: string;
-  bg_color: string;
-  button_color: string;
-  text_color: string;
+  buttonStyle: string;
+  bgColor: string;
+  buttonColor: string;
+  textColor: string;
 }
 
 export interface Link {
   id: number;
-  user_id: number;
+  userId: number;
   title: string;
   url: string;
   icon: string | null;
-  visible: number;
-  order_index: number;
+  visible: boolean;
+  orderIndex: number;
 }

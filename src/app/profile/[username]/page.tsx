@@ -1,18 +1,29 @@
 import { notFound } from "next/navigation";
-import db, { User, Link } from "@/lib/db";
+import prisma from "@/lib/db";
 
 async function getProfile(username: string) {
-  const user = db.prepare("SELECT * FROM users WHERE username = ?").get(
-    username
-  ) as User | undefined;
+  const user = await prisma.user.findUnique({
+    where: { username },
+    select: {
+      id: true,
+      username: true,
+      displayName: true,
+      bio: true,
+      avatarUrl: true,
+      theme: true,
+      buttonStyle: true,
+      bgColor: true,
+      buttonColor: true,
+      textColor: true,
+    },
+  });
 
   if (!user) return null;
 
-  const links = db
-    .prepare(
-      "SELECT * FROM links WHERE user_id = ? AND visible = 1 ORDER BY order_index"
-    )
-    .all(user.id) as Link[];
+  const links = await prisma.link.findMany({
+    where: { userId: user.id, visible: true },
+    orderBy: { orderIndex: "asc" },
+  });
 
   return { user, links };
 }
@@ -31,23 +42,47 @@ export default async function ProfilePage({
 
   const { user, links } = profile;
 
-  const buttonClass = `link-btn ${user.button_style}`;
+  const buttonClass = `link-btn ${user.buttonStyle}`;
 
   return (
     <div
       className="min-h-screen py-12 px-4"
       style={{
-        backgroundColor: user.bg_color,
-        color: user.text_color,
+        backgroundColor: user.bgColor,
+        color: user.textColor,
       }}
     >
       <style
         dangerouslySetInnerHTML={{
           __html: `
             :root {
-              --bg-color: ${user.bg_color};
-              --button-color: ${user.button_color};
-              --text-color: ${user.text_color};
+              --bg-color: ${user.bgColor};
+              --button-color: ${user.buttonColor};
+              --text-color: ${user.textColor};
+            }
+            .link-btn {
+              display: block;
+              width: 100%;
+              padding: 16px 20px;
+              background-color: var(--button-color);
+              color: white;
+              text-align: center;
+              text-decoration: none;
+              font-weight: 500;
+              transition: opacity 0.2s, transform 0.1s;
+            }
+            .link-btn:hover {
+              opacity: 0.9;
+              transform: scale(1.02);
+            }
+            .link-btn.rounded {
+              border-radius: 12px;
+            }
+            .link-btn.square {
+              border-radius: 0;
+            }
+            .link-btn.pill {
+              border-radius: 50px;
             }
           `,
         }}
@@ -55,19 +90,19 @@ export default async function ProfilePage({
       <div className="max-w-lg mx-auto">
         {/* Avatar */}
         <div className="text-center mb-8">
-          {user.avatar_url ? (
+          {user.avatarUrl ? (
             <img
-              src={user.avatar_url}
-              alt={user.display_name || user.username}
+              src={user.avatarUrl}
+              alt={user.displayName || user.username}
               className="w-24 h-24 rounded-full mx-auto mb-4"
             />
           ) : (
             <div className="w-24 h-24 rounded-full mx-auto mb-4 bg-gray-200 flex items-center justify-center text-3xl font-bold">
-              {user.display_name?.[0] || user.username[0].toUpperCase()}
+              {user.displayName?.[0] || user.username[0].toUpperCase()}
             </div>
           )}
           <h1 className="text-2xl font-bold">
-            {user.display_name || user.username}
+            {user.displayName || user.username}
           </h1>
           {user.bio && <p className="mt-2 opacity-80">{user.bio}</p>}
         </div>

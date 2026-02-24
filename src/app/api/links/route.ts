@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import db, { Link } from "@/lib/db";
+import prisma from "@/lib/db";
 import { getUserId } from "@/lib/auth";
 
 export async function GET() {
@@ -8,9 +8,10 @@ export async function GET() {
     return NextResponse.json({ error: "Not authenticated" }, { status: 401 });
   }
 
-  const links = db
-    .prepare("SELECT * FROM links WHERE user_id = ? ORDER BY order_index")
-    .all(userId) as Link[];
+  const links = await prisma.link.findMany({
+    where: { userId },
+    orderBy: { orderIndex: "asc" },
+  });
 
   return NextResponse.json({ links });
 }
@@ -29,16 +30,21 @@ export async function POST(req: NextRequest) {
     );
   }
 
-  const maxOrder = db
-    .prepare("SELECT MAX(order_index) as max FROM links WHERE user_id = ?")
-    .get(userId) as { max: number | null };
-  const orderIndex = (maxOrder?.max ?? -1) + 1;
+  const lastLink = await prisma.link.findFirst({
+    where: { userId },
+    orderBy: { orderIndex: "desc" },
+  });
+  const orderIndex = (lastLink?.orderIndex ?? -1) + 1;
 
-  const result = db
-    .prepare(
-      "INSERT INTO links (user_id, title, url, icon, order_index) VALUES (?, ?, ?, ?, ?)"
-    )
-    .run(userId, title, url, icon || null, orderIndex);
+  const link = await prisma.link.create({
+    data: {
+      userId,
+      title,
+      url,
+      icon: icon || null,
+      orderIndex,
+    },
+  });
 
-  return NextResponse.json({ id: result.lastInsertRowid });
+  return NextResponse.json({ id: link.id });
 }
